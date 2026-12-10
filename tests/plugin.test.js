@@ -8,11 +8,11 @@ test('local date and validation',()=>{
  assert.equal(validDate('<svg>'),false);
 });
 test('weekday, Saturday, Sunday and holiday priority',()=>{
- for(const [d,c] of [['2026-12-10','#000000'],['2026-12-12','#0055CC'],['2026-12-13','#DD0000'],['2026-01-01','#DD0000'],['2028-01-01','#DD0000']])assert.equal(dateInfo(d).color,c);
+ for(const [d,c] of [['2026-12-10','#000000'],['2026-12-12','#0055CC'],['2026-12-13','#DD0000'],['2026-01-01','#DD0000'],['2026-03-20','#DD0000']])assert.equal(dateInfo(d).color,c);
 });
 test('substitute, citizens holiday and special holidays',()=>{
- for(const d of ['2026-05-06','2026-09-22','2026-09-23','2027-03-22','2021-08-09','2019-05-01','2020-07-24'])assert.equal(dateInfo(d).holiday,true,d);
- for(const d of ['2021-07-19','2020-10-12','2026-12-23'])assert.equal(dateInfo(d).holiday,false,d);
+ for(const d of ['2026-05-06','2026-09-22','2026-09-23','2027-03-22'])assert.equal(dateInfo(d).holiday,true,d);
+ for(const d of ['2026-07-19','2026-10-13','2026-12-23'])assert.equal(dateInfo(d).holiday,false,d);
 });
 test('rendering',()=>{
  assert.match(svg('2026-12-10'),/12月/);
@@ -36,4 +36,28 @@ test('only pressing updates, restore after restart, independent keys',()=>{
  assert.equal(calls.at(-1).event,'setImage');
  assert.match(Buffer.from(calls.at(-1).payload.image.split(',')[1],'base64').toString(),/木曜日/);
  handle({event:'keyUp',context:'a'});assert.equal(calls.at(-2).payload.date,date);
+});
+
+test('same-day presses and skipped days',async()=>{
+ let day='2026-12-09';const saves=[];
+ const handle=createHandler((e,c,p)=>{if(e==='setSettings')saves.push(p.date)},()=>day);
+ await handle({event:'willAppear',context:'a'});
+ day='2026-12-11';
+ assert.deepEqual(saves,['2026-12-09']);
+ await handle({event:'keyUp',context:'a'});
+ await handle({event:'keyUp',context:'a'});
+ assert.deepEqual(saves,['2026-12-09','2026-12-11','2026-12-11']);
+});
+test('async holiday refresh cannot overwrite a newer date or restored display',async()=>{
+ let day='2026-12-09',resolve;
+ const pending=new Promise(r=>resolve=r),saves=[];
+ const store={has:()=>false,refresh:()=>pending};
+ const handle=createHandler((e,c,p)=>{if(e==='setSettings')saves.push(p.date)},()=>day,store);
+ const first=handle({event:'willAppear',context:'a'});
+ day='2026-12-11';const second=handle({event:'keyUp',context:'a'});
+ resolve(true);await Promise.all([first,second]);
+ assert.deepEqual(saves,['2026-12-09','2026-12-11']);
+ handle({event:'willDisappear',context:'a'});
+ day='2026-12-12';handle({event:'willAppear',context:'a',payload:{settings:{date:'2026-12-11',holiday:false}}});
+ assert.equal(saves.at(-1),'2026-12-11');
 });

@@ -12,8 +12,9 @@ A manual daily calendar for Elgato Stream Deck. Press the key to jump to today's
 
 - White background, Japanese month and weekday labels, black weekdays, blue Saturdays, red Sundays and Japanese holidays.
 - First appearance initializes the date; subsequent updates require a press. Each key stores its own date in Stream Deck settings.
-- Uses the computer's local calendar date. No network, timers, or external runtime dependencies.
-- Holiday rules cover 2000–2099, including substitute and citizens' holidays; equinoxes are approximate and future legal changes may require an update.
+- Uses the computer's local calendar date. No timers or external runtime dependencies.
+- Downloads the [official Japanese Cabinet Office holiday CSV](https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv) on first placement or a press when the cache is missing, older than 30 days, or lacks the target year. No background polling. Network failures use the last cache or bundled 2026–2027 dates; outside their coverage only weekends are guaranteed. Cache: `~/Library/Application Support/StreamDeckFlipCalendar/holidays.json`.
+- Restarts restore the saved date and holiday color without fetching or advancing the date.
 
 ## Installation
 
