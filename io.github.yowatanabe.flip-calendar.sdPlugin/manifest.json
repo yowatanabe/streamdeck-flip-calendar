@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "io.github.yowatanabe.flip-calendar",
+  "Name": "Flip Calendar",
+  "Author": "yowatanabe",
+  "Description": "A manual daily calendar with Japanese holidays.",
+  "Version": "1.0.0.0",
+  "SDKVersion": 2,
+  "CodePath": "bin/plugin.js",
+  "Icon": "imgs/plugin",
+  "Category": "Flip Calendar",
+  "CategoryIcon": "imgs/category",
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "UUID": "io.github.yowatanabe.flip-calendar.date",
+      "Name": "Daily Calendar",
+      "Icon": "imgs/action",
+      "Tooltip": "Press to update to today's date.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}
